@@ -651,6 +651,16 @@ section{padding:clamp(42px,6vw,70px) 0}
 .mini-cta{flex:none;padding:10px 18px;min-height:44px;font-size:.88rem}
 .preset-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
 
+/* valor + enviar sempre visíveis, em qualquer aba do configurador */
+.always-cta{margin-top:22px;background:rgba(242,163,60,.13);border:1px dashed rgba(242,163,60,.55);border-radius:18px;padding:18px}
+.always-cta[hidden]{display:none}
+.always-label{display:block;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(250,245,234,.6);margin-bottom:4px}
+.always-cta strong{display:block;font-family:"Playfair Display",serif;font-size:1.4rem;color:var(--amber-soft);line-height:1.15}
+.always-meta{display:block;font-size:.88rem;color:rgba(250,245,234,.72);margin:8px 0 14px;line-height:1.5}
+.always-cta .btn{width:100%}
+.always-review{display:block;width:100%;margin-top:6px;background:none;border:0;color:rgba(250,245,234,.78);font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:10px;min-height:44px}
+.always-review:hover{color:var(--amber-soft)}
+
 @media (max-width:820px){
   .steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;padding-bottom:16px;scrollbar-width:thin}
   .step-card{flex:0 0 min(270px,76vw);scroll-snap-align:start}
@@ -1145,6 +1155,14 @@ section{padding:clamp(42px,6vw,70px) 0}
             <p class="fine">Visualização ilustrativa. Medidas, materiais e acabamento finais são confirmados no orçamento.</p>
           </div>
         </div>
+
+        <div class="always-cta" id="alwaysCta">
+          <span class="always-label">Valor</span>
+          <strong>Preço sob medida</strong>
+          <span class="always-meta" id="alwaysMeta">Mesa de jantar · 180 × 90 × 75 cm · Pinus natural — sob consulta, no orçamento. Sem tabela pronta: o valor sai na conversa, já com as suas medidas e o acabamento escolhido.</span>
+          <a class="btn btn-amber" id="alwaysSend" href="#" target="_blank" rel="noopener">Enviar esta peça pelo WhatsApp</a>
+          <button class="always-review" id="alwaysReview" type="button">Ver resumo completo antes de enviar →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1407,7 +1425,7 @@ var FINE=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
       el.classList.add("reveal");el.style.setProperty("--d",((i%4)*g[1])+"ms");
     });
   });
-  ["section .eyebrow","section h2","section .lead",".chips",".price-note",".pro-band",
+  ["section .eyebrow","section h2","section .lead",".price-note",".pro-band",
    ".foco-media",".oficio-img",".sobre-img",".canvas-box",".config .step",
    ".form-grid form",".form-grid .preview",".pull"].forEach(function(sel){
     document.querySelectorAll(sel).forEach(function(el){el.classList.add("reveal");});
@@ -1705,18 +1723,21 @@ if(faqToggle&&faqList)faqToggle.addEventListener("click",function(){
   faqToggle.textContent=collapsed?"Ver todas as dúvidas":"Mostrar menos dúvidas";
 });
 
-/* editor 3D em abas: uma etapa por vez */
+/* editor 3D em abas: uma etapa por vez — trocar de aba NÃO rola a página:
+   a leitura continua exatamente de onde a pessoa está */
 var stepEls=document.querySelectorAll(".config .step"),
-    tabEls=document.querySelectorAll(".config-tab");
-function showStep(i,skipScroll){
+    tabEls=document.querySelectorAll(".config-tab"),
+    alwaysCta=document.getElementById("alwaysCta");
+function showStep(i){
   stepEls.forEach(function(s,j){s.classList.toggle("on",j===i);});
   tabEls.forEach(function(t,j){
     t.setAttribute("aria-selected",j===i?"true":"false");});
-  if(!skipScroll&&window.innerWidth<820){
-    var m=document.getElementById("monte");
-    if(m)m.scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  /* na aba Enviar o resumo completo já traz valor + botão; nas demais,
+     o bloco de valor sob medida + enviar fica sempre visível embaixo */
+  if(alwaysCta)alwaysCta.hidden=(i===3);
 }
+var alwaysReview=document.getElementById("alwaysReview");
+if(alwaysReview)alwaysReview.addEventListener("click",function(){showStep(3);});
 tabEls.forEach(function(t){
   t.addEventListener("click",function(){showStep(parseInt(t.getAttribute("data-tab"),10));});
 });
@@ -1916,6 +1937,9 @@ function refresh(){
   if(miniT)miniT.textContent=state.model.name;
   if(miniM)miniM.textContent=d[0]+" × "+d[1]+" × "+d[2]+" cm · "+FINISHES[state.finish].name;
   if(miniS)miniS.href=waLink(msg);
+  var aMeta=document.getElementById("alwaysMeta"),aSend=document.getElementById("alwaysSend");
+  if(aMeta)aMeta.textContent=state.model.name+" · "+d[0]+" × "+d[1]+" × "+d[2]+" cm · "+FINISHES[state.finish].name+" — sob consulta, no orçamento. Sem tabela pronta: o valor sai na conversa, já com as suas medidas e o acabamento escolhido.";
+  if(aSend)aSend.href=waLink(msg);
   scheduleBuild();
 }
 document.getElementById("useInForm").addEventListener("click",function(){
